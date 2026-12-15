@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caveman Family</title>
+  <style>
+    body {
+      margin: 0;
+      background: #25170f;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+    }
+    canvas {
+      width: 95%;
+      max-width: 960px;
+      border-radius: 16px;
+    }
+  </style>
+</head>
+<body>
+<canvas id="scene" width="960" height="540"></canvas>
+<script>
+const c = document.getElementById("scene");
+const x = c.getContext("2d");
+let start = performance.now();
+
+function person(px, py, hair, clothes, scale=1) {
+  x.save();
+  x.translate(px,py);
+  x.scale(scale,scale);
+  x.fillStyle=clothes;
+  x.beginPath();
+  x.ellipse(0,35,25,40,0,0,Math.PI*2);
+  x.fill();
+  x.fillStyle="#d99b70";
+  x.beginPath();
+  x.arc(0,-15,27,0,Math.PI*2);
+  x.fill();
+  x.fillStyle=hair;
+  x.beginPath();
+  x.arc(0,-28,29,Math.PI,Math.PI*2);
+  x.fill();
+  x.fillStyle="#24150f";
+  x.beginPath();
+  x.arc(-9,-16,3,0,7);
+  x.arc(9,-16,3,0,7);
+  x.fill();
+  x.restore();
+}
+
+function draw(now) {
+  const t=((now-start)%22000)/1000;
+  const stranger=Math.max(0,Math.min(1,(t-2)/3));
+  const leaves=Math.max(0,Math.min(1,(t-13)/3));
+
+  const g=x.createLinearGradient(0,0,0,540);
+  g.addColorStop(0,"#241711");
+  g.addColorStop(1,"#99613b");
+  x.fillStyle=g;
+  x.fillRect(0,0,960,540);
+
+  x.fillStyle="#17100d";
+  x.beginPath();
+  x.moveTo(0,0); x.lineTo(960,0);
+  x.lineTo(960,120); x.quadraticCurveTo(480,220,0,120);
+  x.fill();
+
+  x.fillStyle="#513323";
+  x.fillRect(0,430,960,110);
+
+  // Fire
+  x.fillStyle="#ed8130";
+  x.beginPath();
+  x.moveTo(480,450); x.lineTo(450,410);
+  x.lineTo(480,360); x.lineTo(515,420);
+  x.fill();
+  x.fillStyle="#ffd46a";
+  x.beginPath();
+  x.arc(482,426,15,0,7);
+  x.fill();
+
+  // Family
+  person(230,410,"#d8a64e","#d8c39e",1);
+  person(310,420,"#65432e","#9a7048",.7);
+  person(390,410,"#17110f","#76503a",1.1);
+
+  // Stranger enters, then retreats
+  if(t>2 && t<18) {
+    const sx=1000-stranger*260+leaves*420;
+    person(sx,410,"#211714","#594535",1);
+  }
+
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
